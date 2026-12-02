@@ -21,7 +21,7 @@
  *   - jumlah pesanan per paket (Reguler, Express, Kilat)
  *   - total jumlah pesanan (counting)
  *
- * Koordinasi: statistik membaca daftar pesanan milik Sigit (pesanan.h) dan
+ * Koordinasi: statistik membaca daftar pesanan milik Dika (pesanan.h) dan
  * harga paket milik Serlin (laundry.h).
  */
 

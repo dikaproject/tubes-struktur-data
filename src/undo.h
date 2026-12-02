@@ -24,7 +24,7 @@
  *   - peek    : lihat aksi terakhir tanpa mengeluarkannya
  *   - tampil  : tampilkan riwayat aksi yang bisa di-undo
  *
- * Koordinasi: undo hapus mengembalikan node ke daftar pesanan milik Sigit
+ * Koordinasi: undo hapus mengembalikan node ke daftar pesanan milik Dika
  * (pesanan.h), undo edit mengembalikan data lama.
  */
 
