@@ -1,0 +1,17 @@
+# Hasil build
+build/
+out/
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# Video terlalu besar untuk git, cukup taruh link-nya di laporan/05-link-video.md
+*.mp4
+*.mov
+*.mkv
+
+# Editor
+.vscode/
+.vs/

@@ -1,0 +1,50 @@
+# Sistem Manajemen Laundry Kiloan
+
+Tugas Besar Algoritma dan Struktur Data (dosen pengampu: Wahyu Andi Saputra, M.Eng.).
+
+Sistem informasi sederhana untuk mengelola pesanan laundry kiloan: data pesanan (ID, nama, berat, paket, status), antrian cucian, undo hapus/edit, dan statistik.
+
+## Struktur data yang dipakai (4 dari 8 kompetensi)
+
+| Struktur data | Dipakai untuk | File |
+|---|---|---|
+| Array & Pointer | Daftar paket dan harga (Reguler, Express, Kilat), struct Pesanan, integrasi menu | `src/laundry.h`, `src/main.cpp` |
+| Double Linked List | Data pesanan: CRUD + Search | `src/pesanan.h/.cpp` |
+| Queue | Antrian cucian, diproses FIFO | `src/antrian.h/.cpp` |
+| Stack | Undo hapus/edit terakhir | `src/undo.h/.cpp` |
+
+Statistik (total pendapatan, rata-rata berat, pesanan terberat/teringan, jumlah per paket) ada di `src/statistik.h/.cpp`.
+
+## Struktur folder
+
+```
+src/          kode program (satu pasang .h/.cpp per modul)
+laporan/      isi laporan, satu file per bagian wajib
+ppt/          bahan presentasi
+screenshot/   screenshot output program
+```
+
+## Cara menjalankan
+
+Butuh CMake dan compiler C++ (MSVC atau MinGW). Klik dua kali `Jalankan.cmd`, atau:
+
+```
+cmake -S . -B build
+cmake --build build --config Release
+build\bin\laundry.exe
+```
+
+## Aturan kode
+
+- Tiap file diawali header komentar yang berisi nama pembuat.
+- Tiap fungsi diberi komentar `Tujuan / Parameter / Return` (penilaian Script & Dokumentasi 40%).
+- Tiap anggota hanya meng-commit modulnya sendiri. Jika perlu mengubah `laundry.h`, kabari anggota lain karena file itu dipakai semua modul.
+
+## Anggota tim dan kontribusi
+
+| Nama | Persentase | Pekerjaan |
+|---|---|---|
+| Serlin | 25% | Array & Pointer (struct Pesanan, array paket dan harga), menu utama dan integrasi modul di `main.cpp`, PPT, referensi |
+| Dika | 25% | Queue (`antrian`), deskripsi sistem, edit video |
+| Raka | 25% | Stack (`undo`), statistik, bagian implementasi laporan (screenshot output dan penjelasan) |
+| Sigit | 25% | Double Linked List (`pesanan`): CRUD dan Search, flowchart sistem |
