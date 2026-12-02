@@ -2,7 +2,7 @@
  * ============================================================================
  *  File        : antrian.h
  *  Proyek      : Sistem Manajemen Laundry Kiloan
- *  Pembuat     : Dika
+ *  Pembuat     : Sigit
  *  Struktur    : Queue
  *  Deskripsi   : Antrian cucian yang diproses berdasarkan urutan masuk
  *                (FIFO). Pesanan baru masuk di belakang antrian, pesanan
@@ -17,7 +17,7 @@
 #include "laundry.h"
 
 /*
- * TODO (Dika): daftar operasi yang harus ada (kelengkapan materi Queue):
+ * TODO (Sigit): daftar operasi yang harus ada (kelengkapan materi Queue):
  *   - struktur queue (front dan rear)
  *   - isEmpty : cek antrian kosong
  *   - enqueue : pesanan baru masuk di belakang antrian
@@ -27,7 +27,7 @@
  *   - jumlah  : hitung banyak pesanan dalam antrian
  *
  * Koordinasi: status pesanan yang diubah jadi "Selesai" harus ikut berubah
- * di daftar pesanan milik Sigit (pesanan.h).
+ * di daftar pesanan milik Dika (pesanan.h).
  */
 
 #endif /* ANTRIAN_H */

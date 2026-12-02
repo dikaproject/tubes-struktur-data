@@ -2,7 +2,7 @@
  * ============================================================================
  *  File        : pesanan.h
  *  Proyek      : Sistem Manajemen Laundry Kiloan
- *  Pembuat     : Sigit
+ *  Pembuat     : Dika
  *  Struktur    : Double Linked List
  *  Deskripsi   : Daftar pesanan laundry disimpan sebagai double linked list
  *                (node punya pointer next dan prev). Modul ini berisi CRUD
@@ -16,7 +16,7 @@
 #include "laundry.h"
 
 /*
- * TODO (Sigit): daftar operasi yang harus ada (kelengkapan materi DLL):
+ * TODO (Dika): daftar operasi yang harus ada (kelengkapan materi DLL):
  *   - struct node (data Pesanan, next, prev) + head dan tail
  *   - Create : tambah pesanan di depan, di belakang, dan setelah node tertentu
  *   - Read   : tampil maju (head -> tail) dan tampil mundur (tail -> head)
@@ -25,8 +25,8 @@
  *   - Search : cari berdasarkan ID, nama, dan status
  *
  * Koordinasi dengan modul lain:
- *   - Raka (undo)    : data pesanan yang dihapus/diedit perlu dikirim ke stack
- *   - Dika (antrian) : pesanan baru juga masuk ke antrian
+ *   - Raka (undo)     : data pesanan yang dihapus/diedit perlu dikirim ke stack
+ *   - Sigit (antrian) : pesanan baru juga masuk ke antrian
  */
 
 #endif /* PESANAN_H */

@@ -1,6 +1,6 @@
 # 1. Deskripsi Sistem
 
-**Penanggung jawab:** Dika
+**Penanggung jawab:** Sigit
 
 ## Isi yang perlu ditulis
 
