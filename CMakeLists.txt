@@ -10,6 +10,7 @@ endforeach()
 # Tambahkan file .cpp baru di sini kalau ada modul tambahan
 add_executable(laundry
     src/main.cpp
+    src/laundry.cpp
     src/pesanan.cpp
     src/antrian.cpp
     src/undo.cpp
