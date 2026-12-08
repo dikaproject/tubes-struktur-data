@@ -1,28 +1,23 @@
-/*
- * ============================================================================
- *  File        : statistik.h
- *  Proyek      : Sistem Manajemen Laundry Kiloan
- *  Pembuat     : Raka
- *  Deskripsi   : Pengolahan dasar statistika dari data pesanan (syarat
- *                panduan tugas besar: min, max, counting, average).
- * ============================================================================
- */
+/* file : statistik.h  Statistik dasar dari data pesanan (counting, total, rata-rata, min, max). Pembuat: Raka */
 
 #ifndef STATISTIK_H
 #define STATISTIK_H
 
 #include "laundry.h"
+#include "pesanan.h"
 
-/*
- * TODO (Raka): daftar statistik yang harus ada:
- *   - total pendapatan (berat x harga paket, dijumlahkan semua pesanan)
- *   - rata-rata berat cucian
- *   - pesanan terberat (max) dan teringan (min)
- *   - jumlah pesanan per paket (Reguler, Express, Kilat)
- *   - total jumlah pesanan (counting)
- *
- * Koordinasi: statistik membaca daftar pesanan milik Dika (pesanan.h) dan
- * harga paket milik Serlin (laundry.h).
- */
+/* semua fungsi hanya membaca list, tidak mengubahnya */
+int totalPesanan(listPesanan L);
+float totalPendapatan(listPesanan L);
+float rataRataBerat(listPesanan L);  /* 0 kalau list kosong */
 
-#endif /* STATISTIK_H */
+/* Nil kalau list kosong, kalau ada berat yang sama yang diambil yang pertama */
+addressPesanan pesananTerberat(listPesanan L);
+addressPesanan pesananTeringan(listPesanan L);
+
+/* hasil[i] = jumlah pesanan paket ke-i, ukuran array JUMLAH_PAKET */
+void jumlahPerPaket(listPesanan L, int hasil[]);
+
+void tampilStatistik(listPesanan L);
+
+#endif

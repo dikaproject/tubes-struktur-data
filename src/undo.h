@@ -1,31 +1,44 @@
-/*
- * ============================================================================
- *  File        : undo.h
- *  Proyek      : Sistem Manajemen Laundry Kiloan
- *  Pembuat     : Raka
- *  Struktur    : Stack
- *  Deskripsi   : Fitur undo untuk aksi hapus atau edit terakhir. Setiap
- *                aksi disimpan ke stack (LIFO), lalu undo mengembalikan aksi
- *                yang paling baru.
- * ============================================================================
- */
+/* file : undo.h  ADT stack untuk undo hapus/edit pesanan terakhir. Pembuat: Raka */
 
 #ifndef UNDO_H
 #define UNDO_H
 
 #include "laundry.h"
 
-/*
- * TODO (Raka): daftar operasi yang harus ada (kelengkapan materi Stack):
- *   - struktur stack (top)
- *   - isEmpty : cek stack kosong
- *   - push    : simpan aksi hapus/edit beserta data pesanan sebelumnya
- *   - pop     : ambil aksi terakhir untuk di-undo
- *   - peek    : lihat aksi terakhir tanpa mengeluarkannya
- *   - tampil  : tampilkan riwayat aksi yang bisa di-undo
- *
- * Koordinasi: undo hapus mengembalikan node ke daftar pesanan milik Dika
- * (pesanan.h), undo edit mengembalikan data lama.
- */
+const int AKSI_HAPUS = 1;
+const int AKSI_EDIT = 2;
 
-#endif /* UNDO_H */
+/* satu catatan aksi: jenisnya dan data pesanan sebelum dihapus/diedit */
+struct AksiUndo {
+    int jenis;
+    Pesanan data;
+};
+
+typedef struct elmUndo *addressUndo;
+
+struct elmUndo {
+    AksiUndo info;
+    addressUndo next;
+};
+
+/* stack kosong kalau Top = Nil */
+struct stackUndo {
+    addressUndo Top;
+};
+
+/* primitif */
+void createStack(stackUndo &S);
+bool isEmpty(stackUndo S);
+addressUndo alokasiUndo(AksiUndo X);
+void dealokasiUndo(addressUndo &P);
+
+/* push di Top, pop melepas Top (dealokasi oleh pemanggil, Nil kalau kosong) */
+void push(stackUndo &S, addressUndo P);
+addressUndo pop(stackUndo &S);
+
+addressUndo peek(stackUndo S);  /* elemen Top tanpa melepas, Nil kalau kosong */
+void viewStack(stackUndo S);    /* dari Top ke bawah */
+int nbStack(stackUndo S);
+void delAllStack(stackUndo &S);
+
+#endif
