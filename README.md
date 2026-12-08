@@ -36,8 +36,8 @@ build\bin\laundry.exe
 
 ## Aturan kode
 
-- Tiap file diawali header komentar yang berisi nama pembuat.
-- Tiap fungsi diberi komentar `Tujuan / Parameter / Return` (penilaian Script & Dokumentasi 40%).
+- Tiap file diawali satu baris komentar berisi nama file, deskripsi singkat, dan nama pembuat, contoh: `/* file : pesanan.h  ADT double linked list untuk data pesanan laundry. Pembuat: Dika */`.
+- Tiap fungsi diberi komentar singkat bergaya modul praktikum dengan `I.S.` (kondisi awal) dan `F.S.` (kondisi akhir). Fungsi yang sudah jelas dari namanya tidak perlu komentar (penilaian Script & Dokumentasi 40%).
 - Tiap anggota hanya meng-commit modulnya sendiri. Jika perlu mengubah `laundry.h`, kabari anggota lain karena file itu dipakai semua modul.
 
 ## Anggota tim dan kontribusi
