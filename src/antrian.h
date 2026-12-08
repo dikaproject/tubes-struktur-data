@@ -1,33 +1,39 @@
-/*
- * ============================================================================
- *  File        : antrian.h
- *  Proyek      : Sistem Manajemen Laundry Kiloan
- *  Pembuat     : Sigit
- *  Struktur    : Queue
- *  Deskripsi   : Antrian cucian yang diproses berdasarkan urutan masuk
- *                (FIFO). Pesanan baru masuk di belakang antrian, pesanan
- *                paling depan diproses lebih dulu lalu statusnya menjadi
- *                "Selesai".
- * ============================================================================
- */
+/* file : antrian.h  ADT queue (linked list) untuk antrian cucian, urutan FIFO. Pembuat: Sigit */
 
 #ifndef ANTRIAN_H
 #define ANTRIAN_H
 
 #include "laundry.h"
 
-/*
- * TODO (Sigit): daftar operasi yang harus ada (kelengkapan materi Queue):
- *   - struktur queue (front dan rear)
- *   - isEmpty : cek antrian kosong
- *   - enqueue : pesanan baru masuk di belakang antrian
- *   - dequeue : proses pesanan paling depan (FIFO), ubah status jadi "Selesai"
- *   - peek    : lihat pesanan paling depan tanpa mengeluarkannya
- *   - tampil  : tampilkan seluruh isi antrian
- *   - jumlah  : hitung banyak pesanan dalam antrian
- *
- * Koordinasi: status pesanan yang diubah jadi "Selesai" harus ikut berubah
- * di daftar pesanan milik Dika (pesanan.h).
- */
+typedef struct elmAntrian *addressAntrian;
 
-#endif /* ANTRIAN_H */
+struct elmAntrian {
+    infotype info;  /* salinan data pesanan */
+    addressAntrian next;
+};
+
+/* antrian kosong kalau head = Nil */
+struct antrian {
+    addressAntrian head;
+    addressAntrian tail;
+};
+
+/* primitif */
+void createQueue(antrian &Q);
+bool isEmpty(antrian Q);
+addressAntrian alokasiAntrian(infotype X);
+void dealokasiAntrian(addressAntrian &P);
+
+/* masuk di tail, keluar dari head (dilepas saja, dealokasi oleh pemanggil) */
+void insert(antrian &Q, addressAntrian P);
+void deleteQ(antrian &Q, addressAntrian &P);
+
+/* keluarkan pesanan terdepan, statusnya jadi "Selesai". false kalau antrian kosong */
+bool prosesAntrian(antrian &Q, Pesanan &hasil);
+
+addressAntrian peek(antrian Q);  /* elemen head tanpa mengeluarkan, Nil kalau kosong */
+void printInfo(antrian Q);
+int nbList(antrian Q);
+void delAll(antrian &Q);
+
+#endif
