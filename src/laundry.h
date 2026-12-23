@@ -11,7 +11,6 @@ using namespace std;
 const int JUMLAH_PAKET = 3;
 
 const string STATUS_MENUNGGU = "Menunggu";
-const string STATUS_DIPROSES = "Diproses";
 const string STATUS_SELESAI = "Selesai";
 
 struct Paket {
@@ -44,9 +43,5 @@ string namaPaket(const Paket *daftar, int indeksPaket);
 
 // Menghitung total biaya pesanan dari berat dikali harga paket.
 float hitungBiaya(const Pesanan &p);
-
-// I.S. P dan Q menunjuk ke data Pesanan yang valid.
-// F.S. isi data yang ditunjuk P dan Q saling bertukar.
-void tukarPesanan(Pesanan *P, Pesanan *Q);
 
 #endif

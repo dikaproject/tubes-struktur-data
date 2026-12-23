@@ -53,14 +53,3 @@ float hitungBiaya(const Pesanan &p) {
     int harga = hargaPaket(DAFTAR_PAKET, p.paket);
     return p.berat * harga;
 }
-
-// I.S. P dan Q menunjuk ke data Pesanan yang valid.
-// F.S. isi data yang ditunjuk P dan Q saling bertukar.
-void tukarPesanan(Pesanan *P, Pesanan *Q) {
-    if (P == Nil || Q == Nil || P == Q) {
-        return;
-    }
-    Pesanan simpan = *P;
-    *P = *Q;
-    *Q = simpan;
-}

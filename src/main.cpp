@@ -17,10 +17,11 @@ const int MENU_MIN = 0;
 const int MENU_UTAMA_MAX = 4;
 const int MENU_PESANAN_MAX = 6;
 const int MENU_CARI_MAX = 3;
-const int MENU_STATUS_MAX = 3;
+const int MENU_STATUS_MAX = 2;
 const int MENU_ANTRIAN_MAX = 3;
 const int PAKET_MIN = 1;
 const int STATUS_MIN = 1;
+const float BERAT_MAKS = 100.0f;
 
 // Membersihkan status gagal dan sisa karakter sampai baris baru.
 void bersihkanInput() {
@@ -78,16 +79,20 @@ bool bacaIdValid(const string &prompt, int &hasil) {
     }
 }
 
-// Membaca berat cucian dalam kg yang lebih dari nol, false jika input habis.
+// Membaca berat cucian dalam kg antara lebih dari 0 sampai BERAT_MAKS, false jika input habis.
 bool bacaBeratValid(float &hasil) {
     while (true) {
         cout << "Berat cucian (kg) : ";
         if (cin >> hasil) {
-            if (sisaBarisKosong() && hasil > 0.0f) {
-                return true;
+            if (!sisaBarisKosong() || hasil <= 0.0f) {
+                cout << "Berat harus angka, pakai titik untuk desimal (contoh 1.5)." << endl;
+                continue;
             }
-            cout << "Berat harus angka, pakai titik untuk desimal (contoh 1.5)." << endl;
-            continue;
+            if (hasil > BERAT_MAKS) {
+                cout << "Berat maksimal 100 kg." << endl;
+                continue;
+            }
+            return true;
         }
         if (cin.eof()) {
             return false;
@@ -139,16 +144,13 @@ bool bacaInputPesanan(Pesanan &hasil) {
 // Memilih status pencarian lewat nomor supaya tidak salah ketik.
 bool bacaStatusCari(string &hasil) {
     cout << "1. " << STATUS_MENUNGGU << endl;
-    cout << "2. " << STATUS_DIPROSES << endl;
-    cout << "3. " << STATUS_SELESAI << endl;
+    cout << "2. " << STATUS_SELESAI << endl;
     int pilihan = 0;
-    if (!bacaAngkaRentang("Pilih status (1-3) : ", STATUS_MIN, MENU_STATUS_MAX, pilihan)) {
+    if (!bacaAngkaRentang("Pilih status (1-2) : ", STATUS_MIN, MENU_STATUS_MAX, pilihan)) {
         return false;
     }
     if (pilihan == 1) {
         hasil = STATUS_MENUNGGU;
-    } else if (pilihan == 2) {
-        hasil = STATUS_DIPROSES;
     } else {
         hasil = STATUS_SELESAI;
     }
@@ -183,14 +185,37 @@ bool adaDiAntrian(antrian Q, int id) {
     return false;
 }
 
+// Menyamakan salinan data pesanan di antrian jika ID-nya cocok.
+void sinkronkanAntrian(antrian Q, const Pesanan &data) {
+    addressAntrian P = Q.head;
+    while (P != Nil) {
+        if (P->info.id == data.id) {
+            P->info = data;
+        }
+        P = P->next;
+    }
+}
+
+// Mengecek apakah ID pesanan masih tercatat di stack riwayat undo.
+bool adaDiRiwayat(stackUndo S, int id) {
+    addressUndo P = S.Top;
+    while (P != Nil) {
+        if (P->info.data.id == id) {
+            return true;
+        }
+        P = P->next;
+    }
+    return false;
+}
+
 // Menambah pesanan baru ke daftar dan otomatis memasukkan salinannya ke antrian.
-void prosesTambah(listPesanan &daftar, antrian &antrianCucian) {
+void prosesTambah(listPesanan &daftar, antrian &antrianCucian, stackUndo riwayat) {
     Pesanan baru;
     if (!bacaInputPesanan(baru)) {
         return;
     }
-    if (adaDiAntrian(antrianCucian, baru.id) || !tambahPesanan(daftar, baru)) {
-        cout << "ID sudah dipakai." << endl;
+    if (adaDiAntrian(antrianCucian, baru.id) || adaDiRiwayat(riwayat, baru.id) || !tambahPesanan(daftar, baru)) {
+        cout << "ID sudah dipakai atau masih tercatat di antrian/riwayat undo." << endl;
         return;
     }
     insert(antrianCucian, alokasiAntrian(baru));
@@ -213,7 +238,7 @@ bool bacaDataEdit(string &namaBaru, float &beratBaru, int &paketBaru) {
 }
 
 // Mengubah nama, berat, dan paket pesanan berdasarkan ID sambil menyimpan data lama ke undo.
-void prosesEdit(listPesanan &daftar, stackUndo &riwayat) {
+void prosesEdit(listPesanan &daftar, antrian &antrianCucian, stackUndo &riwayat) {
     int id = 0;
     if (!bacaIdValid("ID pesanan yang diedit : ", id)) {
         return;
@@ -233,6 +258,7 @@ void prosesEdit(listPesanan &daftar, stackUndo &riwayat) {
     AksiUndo catatan = {AKSI_EDIT, P->info};
     push(riwayat, alokasiUndo(catatan));
     updateElm(P, namaBaru, beratBaru, paketBaru);
+    sinkronkanAntrian(antrianCucian, P->info);
     cout << "Pesanan berhasil diperbarui." << endl;
 }
 
@@ -315,13 +341,13 @@ void menuKelolaPesanan(listPesanan &daftar, antrian &antrianCucian, stackUndo &r
             return;
         }
         if (pilihan == 1) {
-            prosesTambah(daftar, antrianCucian);
+            prosesTambah(daftar, antrianCucian, riwayat);
         } else if (pilihan == 2) {
             printInfo(daftar);
         } else if (pilihan == 3) {
             printInfoMundur(daftar);
         } else if (pilihan == 4) {
-            prosesEdit(daftar, riwayat);
+            prosesEdit(daftar, antrianCucian, riwayat);
         } else if (pilihan == 5) {
             prosesHapus(daftar, riwayat);
         } else if (pilihan == 6) {
@@ -395,7 +421,7 @@ void menuAntrian(listPesanan &daftar, antrian &antrianCucian) {
 }
 
 // Mengembalikan satu catatan aksi hapus atau edit ke daftar pesanan.
-void pulihkanAksiUndo(listPesanan &daftar, const AksiUndo &aksi) {
+void pulihkanAksiUndo(listPesanan &daftar, antrian &antrianCucian, const AksiUndo &aksi) {
     if (aksi.jenis == AKSI_HAPUS) {
         if (!tambahPesanan(daftar, aksi.data)) {
             cout << "Undo gagal: ID " << aksi.data.id << " sudah dipakai lagi." << endl;
@@ -408,13 +434,14 @@ void pulihkanAksiUndo(listPesanan &daftar, const AksiUndo &aksi) {
             cout << "Undo edit gagal: pesanan ID " << aksi.data.id << " sudah tidak ada." << endl;
         } else {
             updateElm(P, aksi.data.nama, aksi.data.berat, aksi.data.paket);
+            sinkronkanAntrian(antrianCucian, P->info);
             cout << "Undo edit berhasil: pesanan ID " << aksi.data.id << " dikembalikan." << endl;
         }
     }
 }
 
 // Menampilkan riwayat undo lalu membatalkan aksi paling baru di stack.
-void prosesUndo(listPesanan &daftar, stackUndo &riwayat) {
+void prosesUndo(listPesanan &daftar, antrian &antrianCucian, stackUndo &riwayat) {
     cout << "\n--- Riwayat Undo ---" << endl;
     viewStack(riwayat);
     addressUndo P = pop(riwayat);
@@ -422,7 +449,7 @@ void prosesUndo(listPesanan &daftar, stackUndo &riwayat) {
         cout << "Tidak ada aksi." << endl;
         return;
     }
-    pulihkanAksiUndo(daftar, P->info);
+    pulihkanAksiUndo(daftar, antrianCucian, P->info);
     dealokasiUndo(P);
 }
 
@@ -449,7 +476,7 @@ void jalankanMenuUtama(listPesanan &daftar, antrian &antrianCucian, stackUndo &r
         } else if (pilihan == 2) {
             menuAntrian(daftar, antrianCucian);
         } else if (pilihan == 3) {
-            prosesUndo(daftar, riwayatUndo);
+            prosesUndo(daftar, antrianCucian, riwayatUndo);
         } else if (pilihan == 4) {
             tampilStatistik(daftar);
         }
