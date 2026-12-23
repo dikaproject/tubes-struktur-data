@@ -28,13 +28,28 @@ void bersihkanInput() {
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
 }
 
+// Membaca sisa baris setelah input angka; true jika hanya spasi, tab, atau \r.
+bool sisaBarisKosong() {
+    string sisa;
+    getline(cin, sisa);
+    for (size_t i = 0; i < sisa.length(); i++) {
+        if (sisa[i] != ' ' && sisa[i] != '\t' && sisa[i] != '\r') {
+            return false;
+        }
+    }
+    return true;
+}
+
 // Membaca bilangan bulat dalam rentang [minNilai, maxNilai], false jika input habis.
 bool bacaAngkaRentang(const string &prompt, int minNilai, int maxNilai, int &hasil) {
     while (true) {
         cout << prompt;
-        if (cin >> hasil && hasil >= minNilai && hasil <= maxNilai) {
-            bersihkanInput();
-            return true;
+        if (cin >> hasil) {
+            if (sisaBarisKosong() && hasil >= minNilai && hasil <= maxNilai) {
+                return true;
+            }
+            cout << "Input tidak valid. Masukkan angka " << minNilai << " sampai " << maxNilai << "." << endl;
+            continue;
         }
         if (cin.eof()) {
             return false;
@@ -48,9 +63,12 @@ bool bacaAngkaRentang(const string &prompt, int minNilai, int maxNilai, int &has
 bool bacaIdValid(const string &prompt, int &hasil) {
     while (true) {
         cout << prompt;
-        if (cin >> hasil && hasil > 0) {
-            bersihkanInput();
-            return true;
+        if (cin >> hasil) {
+            if (sisaBarisKosong() && hasil > 0) {
+                return true;
+            }
+            cout << "ID harus berupa bilangan bulat positif." << endl;
+            continue;
         }
         if (cin.eof()) {
             return false;
@@ -64,26 +82,36 @@ bool bacaIdValid(const string &prompt, int &hasil) {
 bool bacaBeratValid(float &hasil) {
     while (true) {
         cout << "Berat cucian (kg) : ";
-        if (cin >> hasil && hasil > 0.0f) {
-            bersihkanInput();
-            return true;
+        if (cin >> hasil) {
+            if (sisaBarisKosong() && hasil > 0.0f) {
+                return true;
+            }
+            cout << "Berat harus angka, pakai titik untuk desimal (contoh 1.5)." << endl;
+            continue;
         }
         if (cin.eof()) {
             return false;
         }
-        cout << "Berat harus berupa angka lebih dari 0." << endl;
+        cout << "Berat harus angka, pakai titik untuk desimal (contoh 1.5)." << endl;
         bersihkanInput();
     }
 }
 
-// Membaca teks satu baris yang tidak boleh kosong, false jika input habis.
+// Membaca teks satu baris yang tidak boleh kosong atau hanya spasi, false jika input habis.
 bool bacaTeksWajib(const string &prompt, string &hasil) {
     while (true) {
         cout << prompt;
         if (!getline(cin, hasil)) {
             return false;
         }
-        if (!hasil.empty()) {
+        bool adaIsi = false;
+        for (size_t i = 0; i < hasil.length(); i++) {
+            if (hasil[i] != ' ' && hasil[i] != '\t' && hasil[i] != '\r') {
+                adaIsi = true;
+                break;
+            }
+        }
+        if (adaIsi) {
             return true;
         }
         cout << "Input tidak boleh kosong." << endl;
@@ -143,13 +171,25 @@ void tampilRingkasPesanan(const Pesanan &p) {
     cout.precision(presisiLama);
 }
 
+// Mengecek apakah pesanan dengan ID tertentu sudah ada di dalam antrian.
+bool adaDiAntrian(antrian Q, int id) {
+    addressAntrian P = Q.head;
+    while (P != Nil) {
+        if (P->info.id == id) {
+            return true;
+        }
+        P = P->next;
+    }
+    return false;
+}
+
 // Menambah pesanan baru ke daftar dan otomatis memasukkan salinannya ke antrian.
 void prosesTambah(listPesanan &daftar, antrian &antrianCucian) {
     Pesanan baru;
     if (!bacaInputPesanan(baru)) {
         return;
     }
-    if (!tambahPesanan(daftar, baru)) {
+    if (adaDiAntrian(antrianCucian, baru.id) || !tambahPesanan(daftar, baru)) {
         cout << "ID sudah dipakai." << endl;
         return;
     }
@@ -301,6 +341,10 @@ void prosesMasukAntrian(listPesanan daftar, antrian &antrianCucian) {
         cout << "Pesanan dengan ID " << id << " tidak ditemukan." << endl;
         return;
     }
+    if (P->info.status == STATUS_SELESAI || adaDiAntrian(antrianCucian, id)) {
+        cout << "Pesanan sudah selesai atau sudah ada di antrian." << endl;
+        return;
+    }
     insert(antrianCucian, alokasiAntrian(P->info));
     cout << "Pesanan ID " << id << " berhasil dimasukkan ke antrian." << endl;
 }
@@ -364,7 +408,6 @@ void pulihkanAksiUndo(listPesanan &daftar, const AksiUndo &aksi) {
             cout << "Undo edit gagal: pesanan ID " << aksi.data.id << " sudah tidak ada." << endl;
         } else {
             updateElm(P, aksi.data.nama, aksi.data.berat, aksi.data.paket);
-            updateStatus(P, aksi.data.status);
             cout << "Undo edit berhasil: pesanan ID " << aksi.data.id << " dikembalikan." << endl;
         }
     }
