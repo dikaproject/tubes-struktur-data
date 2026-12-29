@@ -21,6 +21,7 @@ const int MENU_STATUS_MAX = 2;
 const int MENU_ANTRIAN_MAX = 3;
 const int PAKET_MIN = 1;
 const int STATUS_MIN = 1;
+const float BERAT_MIN = 0.1f;
 const float BERAT_MAKS = 100.0f;
 
 // Membersihkan status gagal dan sisa karakter sampai baris baru.
@@ -88,6 +89,10 @@ bool bacaBeratValid(float &hasil) {
                 cout << "Berat harus angka, pakai titik untuk desimal (contoh 1.5)." << endl;
                 continue;
             }
+            if (hasil < BERAT_MIN) {
+                cout << "Berat minimal 0.1 kg." << endl;
+                continue;
+            }
             if (hasil > BERAT_MAKS) {
                 cout << "Berat maksimal 100 kg." << endl;
                 continue;
@@ -123,12 +128,34 @@ bool bacaTeksWajib(const string &prompt, string &hasil) {
     }
 }
 
+// Membaca nama yang harus mengandung huruf dan tidak boleh ada angka, false jika input habis.
+bool bacaNamaValid(const string &prompt, string &hasil) {
+    while (true) {
+        if (!bacaTeksWajib(prompt, hasil)) {
+            return false;
+        }
+        bool adaHuruf = false;
+        bool adaAngka = false;
+        for (size_t i = 0; i < hasil.length(); i++) {
+            if (hasil[i] >= '0' && hasil[i] <= '9') {
+                adaAngka = true;
+            } else if ((hasil[i] >= 'a' && hasil[i] <= 'z') || (hasil[i] >= 'A' && hasil[i] <= 'Z')) {
+                adaHuruf = true;
+            }
+        }
+        if (adaHuruf && !adaAngka) {
+            return true;
+        }
+        cout << "Nama harus berupa huruf dan tidak boleh ada angka." << endl;
+    }
+}
+
 // I.S. sembarang. F.S. hasil terisi data pesanan baru berstatus Menunggu.
 bool bacaInputPesanan(Pesanan &hasil) {
     if (!bacaIdValid("ID Pesanan        : ", hasil.id)) {
         return false;
     }
-    if (!bacaTeksWajib("Nama pelanggan    : ", hasil.nama) || !bacaBeratValid(hasil.berat)) {
+    if (!bacaNamaValid("Nama pelanggan    : ", hasil.nama) || !bacaBeratValid(hasil.berat)) {
         return false;
     }
     tampilDaftarPaket(DAFTAR_PAKET, JUMLAH_PAKET);
@@ -225,7 +252,7 @@ void prosesTambah(listPesanan &daftar, antrian &antrianCucian, stackUndo riwayat
 
 // Membaca nama, berat, dan paket baru saat mengubah data pesanan.
 bool bacaDataEdit(string &namaBaru, float &beratBaru, int &paketBaru) {
-    if (!bacaTeksWajib("Nama baru         : ", namaBaru) || !bacaBeratValid(beratBaru)) {
+    if (!bacaNamaValid("Nama baru         : ", namaBaru) || !bacaBeratValid(beratBaru)) {
         return false;
     }
     tampilDaftarPaket(DAFTAR_PAKET, JUMLAH_PAKET);
